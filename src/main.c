@@ -8,7 +8,7 @@
 #define TAG "WakeUpC"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
 
-static const ASensorManager* g_sm = NULL;
+static ASensorManager* g_sm = NULL;
 static ASensorEventQueue* g_eq = NULL;
 static ASensor* g_acc = NULL;
 static int g_state = 0;
@@ -51,7 +51,8 @@ static void cmd_cb(struct android_app* app, int32_t cmd) {
 void android_main(struct android_app* app) {
     app->onAppCmd = cmd_cb;
 
-    g_sm = ASensorManager_getInstanceForPackage(NULL);
+    // getInstanceForPackage const bar mi gardanad; baraye raf-e warning cast mikonim
+    g_sm = (ASensorManager*)ASensorManager_getInstanceForPackage(NULL);
     if (!g_sm) { LOGI("no sensor manager"); return; }
 
     g_acc = ASensorManager_getDefaultSensor(g_sm, ASENSOR_TYPE_ACCELEROMETER);
@@ -60,8 +61,8 @@ void android_main(struct android_app* app) {
     g_eq = ASensorManager_createEventQueue(g_sm, app->looper, LOOPER_ID_USER, NULL, NULL);
     if (!g_eq) { LOGI("no event queue"); return; }
 
-    // 200000 microsecond = SENSOR_DELAY_NORMAL
-    ASensorEventQueue_registerSensor(g_eq, g_acc, 200000);
+    // in tabe 4 arguman mikhahad: queue, sensor, samplingPeriodUs, maxBatchReportLatencyUs
+    ASensorEventQueue_registerSensor(g_eq, g_acc, 200000, 0);
 
     while (1) {
         int ev; struct android_poll_source* s;
