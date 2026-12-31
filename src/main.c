@@ -21,7 +21,8 @@ static void wake_screen(struct android_app* app) {
     jobject pm = (*env)->CallObjectMethod(env, app->activity->clazz, gs, (*env)->NewStringUTF(env, "power"));
     jclass pmc = (*env)->GetObjectClass(env, pm);
     jmethodID nwl = (*env)->GetMethodID(env, pmc, "newWakeLock", "(ILjava/lang/String;)Landroid/os/PowerManager$WakeLock;");
-    jobject wl = (*env)->CallObjectMethod(env, pm, nwl, 6, (*env)->NewStringUTF(env, "WakeUpC"));
+    // 10 = SCREEN_BRIGHT_WAKE_LOCK | 0x10000000 = ACQUIRE_CAUSES_WAKEUP
+    jobject wl = (*env)->CallObjectMethod(env, pm, nwl, 0x1000000A, (*env)->NewStringUTF(env, "WakeUpC"));
     jclass wlc = (*env)->GetObjectClass(env, wl);
     (*env)->CallVoidMethod(env, wl, (*env)->GetMethodID(env, wlc, "acquire", "()V"));
     (*env)->CallVoidMethod(env, wl, (*env)->GetMethodID(env, wlc, "release", "()V"));
@@ -32,7 +33,7 @@ static void wake_screen(struct android_app* app) {
 static int32_t sensor_cb(struct android_app* app, ASensorEvent* ev) {
     if (ev->type == ASENSOR_TYPE_ACCELEROMETER) {
         float z = ev->acceleration.z;
-        // vaghti az ofoghi (z~0) be amoodi (z>7) mire => "pick up"
+        // vaghti az ofoghi (z~0) be amoodi (z>7) mire
         if (g_state == 0 && z > 7.0f) { g_state = 1; wake_screen(app); }
         else if (g_state == 1 && z < 2.0f) { g_state = 0; }
     }
